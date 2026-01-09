@@ -23,6 +23,7 @@ import com.quizletclone.flashcard.repository.FlashcardRepository;
 import com.quizletclone.flashcard.repository.QuizQuestionRepository;
 import com.quizletclone.flashcard.repository.QuizRepository;
 import com.quizletclone.flashcard.service.AIService;
+import com.quizletclone.flashcard.service.QuizQuestionService;
 
 @Controller
 @RequestMapping("/quiz-questions")
@@ -30,6 +31,9 @@ public class QuizQuestionViewController {
 
     @Autowired
     private QuizQuestionRepository quizQuestionRepository;
+
+    @Autowired
+    private QuizQuestionService quizQuestionService;
 
     @Autowired
     private QuizRepository quizRepository;
@@ -137,9 +141,12 @@ public class QuizQuestionViewController {
     }
 
     // Xoá
-    @GetMapping("/delete/{id}")
+    @PostMapping("/delete/{id}")
     public String deleteQuestion(@PathVariable Integer id) {
-        quizQuestionRepository.deleteById(id);
-        return "redirect:/quiz-questions";
+        QuizQuestion question = quizQuestionRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("ID không hợp lệ: " + id));
+        Integer deckId = question.getFlashcard().getDeck().getId();
+        quizQuestionService.deleteQuestion(id);
+        return "redirect:/quiz-questions/deck/" + deckId;
     }
 }
